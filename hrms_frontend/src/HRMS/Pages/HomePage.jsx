@@ -8,7 +8,8 @@ function HomePage() {
       {/* Navbar */}
       <header className="navbar">
         <div className="logo">
-          Excellia<span>HRMS</span>
+           <img src={require('../assets/logo.jpg')} alt="logo" className="logo-img" />
+          Excellia
         </div>
 
         <div className="nav-links">
@@ -25,9 +26,7 @@ function HomePage() {
       <main className="hero">
         <h1>
           Welcome to the Human Resource Management System
-     {/* <span className="purple"> XYZ</span> */}
-          {/* <br />
-          side. */}
+     
         </h1>
         <p>Simplifying HR tasks, improving productivity, and connecting your people.</p>
         <br />

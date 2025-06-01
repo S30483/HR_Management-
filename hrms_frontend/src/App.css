@@ -5,6 +5,7 @@ body {
   font-family: 'Segoe UI', sans-serif;
   position: relative;
   min-height: 100vh;
+  
   z-index: 0;
   font-size: 10px;
   font-weight: 30px;
