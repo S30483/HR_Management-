@@ -10,6 +10,7 @@ import com.example.hrms.dto.LoginRequest;
 import com.example.hrms.dto.RegisterRequest;
 import com.example.hrms.entity.User;
 import com.example.hrms.repository.UserRepository;
+import com.example.hrms.security.JwtUtil;
 
 @Service
 public class AuthService implements IAuthService {
@@ -19,6 +20,9 @@ public class AuthService implements IAuthService {
 	
 	@Autowired
     private PasswordEncoder passwordEncoder;
+	
+	@Autowired
+    private JwtUtil jwtUtil;
 
 	@Override
     public void registerUser(RegisterRequest registerRequest) {
@@ -56,6 +60,6 @@ public class AuthService implements IAuthService {
             throw new RuntimeException( "Invalid credentials ,Please check your password or email.");
         }
 
-        return "dummy token";
+        return jwtUtil.generateToken(user.getEmail(), user.getRole());
     }
 }

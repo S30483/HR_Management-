@@ -1,6 +1,7 @@
 package com.example.hrms.controller;
 
 import com.example.hrms.dto.LoginRequest;
+import com.example.hrms.dto.LoginResponse;
 import com.example.hrms.dto.RegisterRequest;
 import com.example.hrms.entity.User;
 import com.example.hrms.repository.UserRepository;
@@ -21,14 +22,13 @@ import java.util.Optional;
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    private final IAuthService authService;
+	@Autowired
+    private AuthService authService;
 
     @Autowired
     private UserRepository userRepository;
 
-    public AuthController(IAuthService authService) {
-        this.authService = authService;
-    }
+    
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody RegisterRequest registerRequest) {
@@ -37,23 +37,17 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Map<String, String>> login(@RequestBody LoginRequest loginRequest) {
-    	try {
+    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest loginRequest) {
         String token = authService.loginUser(loginRequest);
-        
-        Map<String,String> response = new HashMap<>();
-        
-        response.put("message", "Login successful");
-        response.put("email", loginRequest.getEmail());
-        response.put("token", token); // optional
+
+        User user = userRepository.findByEmail(loginRequest.getEmail())
+                                  .orElseThrow(() -> new RuntimeException("User not found"));
+
+        LoginResponse response = new LoginResponse(token, user.getEmail(), user.getRole(), "Login successful");
 
         return ResponseEntity.ok(response);
-    } catch (RuntimeException e) {
-        // This will handle user not found or invalid password
-        Map<String, String> errorResponse = new HashMap<>();
-        errorResponse.put("message", e.getMessage());
-        return ResponseEntity.status(401).body(errorResponse); // 401 Unauthorized
-    }}
+    }
+
 
     @GetMapping("/user")
     public ResponseEntity<?> getUserByEmail(@RequestParam String email) {

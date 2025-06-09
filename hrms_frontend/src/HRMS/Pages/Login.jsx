@@ -1,7 +1,5 @@
 import React, { useState } from "react";
-import { Link,useNavigate } from "react-router-dom";
-
-
+import { Link, useNavigate } from "react-router-dom";
 import './Login.css';
 
 function Login() {
@@ -28,16 +26,30 @@ function Login() {
       if (response.ok) {
         setMessage(`✅ Login successful! Welcome, ${data.email}`);
        
+        // Store common info in local storage
         localStorage.setItem("email", data.email);
         localStorage.setItem("token", data.token);
+        localStorage.setItem("role", data.role);
         
-        navigate("/dashboard");
+        // Navigate to dashboard based on role
+        if (data.role?.toLowerCase() === "admin") {
+          navigate("/admin/dashboard");
+
+        } else if (data.role?.toLowerCase() === "hr") {
+           navigate("/hr/dashboard");
+          
+        } else if (data.role?.toLowerCase() === "employee") {
+          navigate("/employee/dashboard");
+        } else {
+          setMessage("❌ Unknown role. Access denied.");
+}
       } else {
         setMessage(`❌ ${data.message || 'Login failed'}`);
       }
     } catch (error) {
-      console.error('Login error:', error);
+     console.error('login error:', error);
       setMessage("❌ Error logging in. Please try again.");
+     
     }
   };
 
