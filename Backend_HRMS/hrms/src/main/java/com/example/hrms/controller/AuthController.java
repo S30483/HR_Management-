@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -27,8 +28,9 @@ public class AuthController {
 
     @Autowired
     private UserRepository userRepository;
-
     
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody RegisterRequest registerRequest) {
@@ -48,7 +50,56 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
+    @PostMapping("/users")
+    public ResponseEntity<?> createUser(@RequestBody User user) {
+        if (userRepository.findByEmail(user.getEmail()).isPresent()) {
+            return ResponseEntity.badRequest().body("User with this email already exists");
+        }
 
+        user.setPassword(passwordEncoder.encode(user.getPassword())); // ✅ directly encode
+        return ResponseEntity.ok(userRepository.save(user));
+    }
+
+    @GetMapping("/employees")
+    public ResponseEntity<?> getAllEmployees() {
+    
+        return ResponseEntity.ok(userRepository.findByRole("EMPLOYEE"));
+    }
+    
+    @DeleteMapping("/users/{id}")
+    public ResponseEntity<?> deleteUser(@PathVariable Long id) {
+        if (!userRepository.existsById(id)) {
+            return ResponseEntity.status(404).body("User not found");
+        }
+
+        userRepository.deleteById(id);
+        return ResponseEntity.ok("User deleted successfully");
+    }
+
+    
+  
+    @PutMapping("/users/{id}")
+    public ResponseEntity<?> updateUser(@PathVariable Long id, @RequestBody User updatedUser) {
+        Optional<User> existingUserOpt = userRepository.findById(id);
+        if (existingUserOpt.isEmpty()) {
+            return ResponseEntity.status(404).body("User not found");
+        }
+
+        User existingUser = existingUserOpt.get();
+
+        existingUser.setFullName(updatedUser.getFullName());
+        existingUser.setEmail(updatedUser.getEmail());
+        existingUser.setRole(updatedUser.getRole());
+
+        // 🔐 If password is provided, update it (encoded)
+        if (updatedUser.getPassword() != null && !updatedUser.getPassword().isBlank()) {
+            existingUser.setPassword(passwordEncoder.encode(updatedUser.getPassword()));
+        }
+
+        User saved = userRepository.save(existingUser);
+        return ResponseEntity.ok(saved);
+    }
+    
     @GetMapping("/user")
     public ResponseEntity<?> getUserByEmail(@RequestParam String email) {
         Optional<User> user = userRepository.findByEmail(email);

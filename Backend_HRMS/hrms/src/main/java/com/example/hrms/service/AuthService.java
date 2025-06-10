@@ -1,5 +1,6 @@
 package com.example.hrms.service;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,8 +41,6 @@ public class AuthService implements IAuthService {
 
 
 	        userRepository.save(user);
-
-	       
 	    }
     
 
@@ -62,4 +61,11 @@ public class AuthService implements IAuthService {
 
         return jwtUtil.generateToken(user.getEmail(), user.getRole());
     }
+
+
+    @Override
+    public List<User> getAllEmployees() {
+        return userRepository.findByRole("EMPLOYEE"); 
+    }
+
 }

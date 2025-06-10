@@ -5,18 +5,19 @@ const EmployeeManagement = () => {
   const [employees, setEmployees] = useState([]);
   const [formData, setFormData] = useState({
     id: '',
-    name: '',
+    fullName: '',
     email: '',
     role: '',
     password: ''
   });
   const [isEditMode, setIsEditMode] = useState(false);
-  const token = localStorage.getItem("token");
 
 
   const fetchEmployees = async () => {
+    const token = localStorage.getItem("token");
+
     try {
-      const res = await fetch('http://localhost:8081/employee', {
+      const res = await fetch('http://localhost:8080/api/auth/employees', {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -35,11 +36,13 @@ const EmployeeManagement = () => {
       console.error("Error fetching employees:", error.message);
     }
   };
-
-
-  useEffect(() => {
+   
+      useEffect(() => {
     fetchEmployees();
   }, []);
+
+
+  
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -47,40 +50,83 @@ const EmployeeManagement = () => {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+  e.preventDefault(); 
 
+  if (formData.role !== "Employee") {
+    alert("You are not authorized to assign this role. Only 'Employee' is allowed.");
+    return;
+  }
+
+  const token = localStorage.getItem("token"); 
+
+  try {
     if (isEditMode) {
-      // Update employee
-      await fetch(`http://localhost:8081/employee/${formData.id}`, {
+      await fetch(`http://localhost:8080/api/auth/users/${formData.id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Authorization': `Bearer ${token}`, 
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify(formData),
       });
-    } else {
-      // Add employee
-      await fetch('http://localhost:8081/employee', {
+  
+    setIsEditMode(false);
+  } else {
+      // 🆕 POST - create
+      await fetch('http://localhost:8080/api/auth/users', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Authorization': `Bearer ${token}`, // ✅ Add this
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify(formData),
       });
     }
 
     fetchEmployees();
-    setFormData({ id: '', name: '', email: '', role: '', password: '' });
+    setFormData({ id: '', fullName: '', email: '', role: '', password: '' });
     setIsEditMode(false);
-  };
+  } catch (error) {
+    console.error("Error saving employee:", error.message);
+  }
+};
 
-  const handleEdit = (emp) => {
-    setFormData(emp);
+
+  const handleEdit = (id) => {
+    const empToEdit = employees.find(emp => emp.id === id);
+  if (empToEdit) {
+    setFormData({
+      id: empToEdit.id,
+      fullName: empToEdit.fullName,
+      email: empToEdit.email,
+    
+      password: '' // empty password on edit or handle as needed
+    });
     setIsEditMode(true);
-  };
+  }
+};
+
 
   const handleDelete = async (id) => {
-    await fetch(`http://localhost:8081/employee/${id}`, {
-      method: 'DELETE',
+    try {
+    const token = localStorage.getItem("token");
+    const response = await fetch(`http://localhost:8080/api/auth/users/${id}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
     });
-    fetchEmployees();
-  };
+    if (!response.ok) {
+      throw new Error("Failed to delete employee");
+    }
+ 
+    setEmployees(employees.filter((emp) => emp.id !== id));
+    alert("Employee deleted successfully!");
+  } catch (error) {
+    console.error("Error deleting employee:", error);
+    alert("Failed to delete employee");
+  }
+};
 
   return (
     <div>
@@ -89,9 +135,9 @@ const EmployeeManagement = () => {
       <form onSubmit={handleSubmit}>
         <input
           type="text"
-          name="name"
-          placeholder="Name"
-          value={formData.name}
+          name="fullName"
+          placeholder="Full Name"
+          value={formData.fullName}
           onChange={handleChange}
           required
         />
@@ -127,29 +173,31 @@ const EmployeeManagement = () => {
         </button>
       </form>
 
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {employees.map((emp) => (
-            <tr key={emp.id}>
-              <td>{emp.id}</td>
-              <td>{emp.name}</td>
-              <td>{emp.email}</td>
-              <td>{emp.role}</td>
-              <td>
-                <button onClick={() => handleEdit(emp)}>Edit</button>
-                <button onClick={() => handleDelete(emp.id)} style={{ marginLeft: '5px' }}>
-                  Delete
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+  <table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {employees.map((emp) => (
+      <tr key={emp.id}>
+        <td>{emp.id}</td>
+        <td>{emp.fullName}</td> {/* use emp.name if your backend returns that */}
+        <td>{emp.email}</td>
+        <td>
+        <button onClick={() => handleEdit(emp.id)} style={{ marginRight: "8px" }}>
+          Edit
+        </button>
+        <button onClick={() => handleDelete(emp.id)}>Delete</button>
+      </td>
+    </tr>
+  ))}
+</tbody>
+</table>
     </div>
   );
 };
