@@ -50,7 +50,7 @@ public class AuthService implements IAuthService {
     	Optional<User> optionalUser = userRepository.findByEmail(loginRequest.getEmail());
 
         if (optionalUser.isEmpty()) {
-            throw new RuntimeException("User not found.Please rigister first.");
+            throw new RuntimeException("User not found.Please register first.");
         }
 
         User user = optionalUser.get();

@@ -129,7 +129,7 @@ const EmployeeManagement = () => {
 };
 
   return (
-    <div>
+    <div className="employee-management">
       <h2>Employee Management</h2>
 
       <form onSubmit={handleSubmit}>

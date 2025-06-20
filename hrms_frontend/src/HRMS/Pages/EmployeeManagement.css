@@ -1,25 +1,72 @@
-form {
+.employee-management {
+  background-color: #f4f6f9;
+  color: #333;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  padding: 20px;
+}
+
+.employee-management form {
   margin: 20px 0;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-input {
-  margin-right: 10px;
-  padding: 8px;
-  margin-bottom: 10px;
+.employee-management input {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background-color: #f0f4ff;
+  color: #333;
+  width: 200px;
 }
 
-table {
+.employee-management input::placeholder {
+  color: #888;
+}
+
+.employee-management table {
   width: 100%;
   border-collapse: collapse;
   margin-top: 20px;
+  background-color: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
-th, td {
-  padding: 10px;
-  border: 1px solid #ccc;
+.employee-management th,
+.employee-management td {
+  padding: 12px 15px;
+  border: 1px solid #e0e0e0;
+  text-align: left;
 }
 
-button {
-  padding: 6px 12px;
+.employee-management th {
+  background-color: #e6ecfa;
+  color: #333;
+}
+
+.employee-management tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+.employee-management tr:hover {
+  background-color: #edf0fb;
+}
+
+.employee-management button {
+  padding: 8px 14px;
+  margin: 4px;
+  border: none;
+  border-radius: 6px;
+  background-color: #6b46c1;
+  color: white;
+  font-weight: 500;
   cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.employee-management button:hover {
+  background-color: #553c9a;
 }
