@@ -1,0 +1,20 @@
+.finance-dashboard {
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.salary-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+.salary-table th, .salary-table td {
+  border: 1px solid #ccc;
+  padding: 10px;
+  text-align: left;
+}
+
+.salary-table th {
+  background-color: #f2f2f2;
+}

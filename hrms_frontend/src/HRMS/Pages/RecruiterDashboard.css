@@ -1,0 +1,49 @@
+.recruiter-dashboard {
+  padding: 30px;
+  background-color: #f4faff;
+  font-family: Arial, sans-serif;
+}
+
+.vacancy-form {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px #ccc;
+  margin-bottom: 30px;
+}
+
+.vacancy-form label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+.vacancy-form select, .vacancy-form input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+}
+
+.message {
+  margin-top: 15px;
+  color: green;
+}
+
+.applications {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.application-card {
+  background: white;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  width: 300px;
+}
+
+.decision-buttons button {
+  margin-right: 10px;
+  margin-top: 10px;
+}

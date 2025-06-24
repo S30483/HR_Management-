@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import "./EmployeeManagement.css"
+import "./EmployeeManagement.css";
 
 const EmployeeManagement = () => {
   const [employees, setEmployees] = useState([]);
@@ -7,11 +7,10 @@ const EmployeeManagement = () => {
     id: '',
     fullName: '',
     email: '',
-    role: '',
+    role: 'Employee',
     password: ''
   });
   const [isEditMode, setIsEditMode] = useState(false);
-
 
   const fetchEmployees = async () => {
     const token = localStorage.getItem("token");
@@ -36,13 +35,10 @@ const EmployeeManagement = () => {
       console.error("Error fetching employees:", error.message);
     }
   };
-   
-      useEffect(() => {
+
+  useEffect(() => {
     fetchEmployees();
   }, []);
-
-
-  
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -50,89 +46,82 @@ const EmployeeManagement = () => {
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault(); 
+    e.preventDefault();
 
-  if (formData.role !== "Employee") {
-    alert("You are not authorized to assign this role. Only 'Employee' is allowed.");
-    return;
-  }
-
-  const token = localStorage.getItem("token"); 
-
-  try {
-    if (isEditMode) {
-      await fetch(`http://localhost:8080/api/auth/users/${formData.id}`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`, 
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(formData),
-      });
-  
-    setIsEditMode(false);
-  } else {
-      // 🆕 POST - create
-      await fetch('http://localhost:8080/api/auth/users', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`, // ✅ Add this
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(formData),
-      });
+    if (formData.role !== "Employee") {
+      alert("Only 'Employee' role is allowed.");
+      return;
     }
 
-    fetchEmployees();
-    setFormData({ id: '', fullName: '', email: '', role: '', password: '' });
-    setIsEditMode(false);
-  } catch (error) {
-    console.error("Error saving employee:", error.message);
-  }
-};
+    const token = localStorage.getItem("token");
 
+    try {
+      const url = isEditMode
+        ? `http://localhost:8080/api/auth/users/${formData.id}`
+        : 'http://localhost:8080/api/auth/users';
+
+      const method = isEditMode ? 'PUT' : 'POST';
+      const bodyData = { ...formData };
+      if (isEditMode) {
+        delete bodyData.password; // Optional: don't send empty password
+      }
+
+      await fetch(url, {
+        method,
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(bodyData),
+      });
+
+      await fetchEmployees();
+      setFormData({ id: '', fullName: '', email: '', role: 'Employee', password: '' });
+      setIsEditMode(false);
+    } catch (error) {
+      console.error("Error saving employee:", error.message);
+    }
+  };
 
   const handleEdit = (id) => {
     const empToEdit = employees.find(emp => emp.id === id);
-  if (empToEdit) {
-    setFormData({
-      id: empToEdit.id,
-      fullName: empToEdit.fullName,
-      email: empToEdit.email,
-    
-      password: '' // empty password on edit or handle as needed
-    });
-    setIsEditMode(true);
-  }
-};
-
+    if (empToEdit) {
+      setFormData({
+        id: empToEdit.id,
+        fullName: empToEdit.fullName,
+        email: empToEdit.email,
+        role: empToEdit.role || 'Employee',
+        password: '' // Leave blank
+      });
+      setIsEditMode(true);
+    }
+  };
 
   const handleDelete = async (id) => {
     try {
-    const token = localStorage.getItem("token");
-    const response = await fetch(`http://localhost:8080/api/auth/users/${id}`, {
-      method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-    if (!response.ok) {
-      throw new Error("Failed to delete employee");
+      const token = localStorage.getItem("token");
+      const response = await fetch(`http://localhost:8080/api/auth/users/${id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (!response.ok) {
+        throw new Error("Failed to delete employee");
+      }
+      setEmployees(employees.filter((emp) => emp.id !== id));
+      alert("Employee deleted successfully!");
+    } catch (error) {
+      console.error("Error deleting employee:", error);
+      alert("Failed to delete employee");
     }
- 
-    setEmployees(employees.filter((emp) => emp.id !== id));
-    alert("Employee deleted successfully!");
-  } catch (error) {
-    console.error("Error deleting employee:", error);
-    alert("Failed to delete employee");
-  }
-};
+  };
 
   return (
     <div className="employee-management">
       <h2>Employee Management</h2>
 
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className="employee-form">
         <input
           type="text"
           name="fullName"
@@ -155,7 +144,7 @@ const EmployeeManagement = () => {
           placeholder="Role"
           value={formData.role}
           onChange={handleChange}
-          required
+          readOnly
         />
         {!isEditMode && (
           <input
@@ -173,31 +162,31 @@ const EmployeeManagement = () => {
         </button>
       </form>
 
-  <table>
-  <thead>
-    <tr>
-      <th>ID</th>
-      <th>Name</th>
-      <th>Email</th>
-      <th>Action</th>
-    </tr>
-  </thead>
-  <tbody>
-    {employees.map((emp) => (
-      <tr key={emp.id}>
-        <td>{emp.id}</td>
-        <td>{emp.fullName}</td> {/* use emp.name if your backend returns that */}
-        <td>{emp.email}</td>
-        <td>
-        <button onClick={() => handleEdit(emp.id)} style={{ marginRight: "8px" }}>
-          Edit
-        </button>
-        <button onClick={() => handleDelete(emp.id)}>Delete</button>
-      </td>
-    </tr>
-  ))}
-</tbody>
-</table>
+      <table className="employee-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {employees.map((emp) => (
+            <tr key={emp.id}>
+              <td>{emp.id}</td>
+              <td>{emp.fullName}</td>
+              <td>{emp.email}</td>
+              <td>
+                <button onClick={() => handleEdit(emp.id)} style={{ marginRight: "8px" }}>
+                  Edit
+                </button>
+                <button onClick={() => handleDelete(emp.id)}>Delete</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 };

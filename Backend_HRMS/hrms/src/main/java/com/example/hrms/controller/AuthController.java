@@ -56,7 +56,7 @@ public class AuthController {
             return ResponseEntity.badRequest().body("User with this email already exists");
         }
 
-        user.setPassword(passwordEncoder.encode(user.getPassword())); // ✅ directly encode
+        user.setPassword(passwordEncoder.encode(user.getPassword())); 
         return ResponseEntity.ok(userRepository.save(user));
     }
 

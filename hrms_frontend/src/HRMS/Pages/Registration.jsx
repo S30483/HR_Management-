@@ -1,9 +1,7 @@
-
 import React, { useState } from 'react';
 import './Registration.css';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-
 
 const Registration = () => {
   const [formData, setFormData] = useState({
@@ -15,7 +13,6 @@ const Registration = () => {
   });
 
   const navigate = useNavigate();
-
   const [message, setMessage] = useState('');
 
   const handleChange = (e) => {
@@ -28,8 +25,35 @@ const Registration = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('handleSubmit triggered');
     setMessage('');
+
+    const email = formData.email.toLowerCase();
+    const role = formData.role.toUpperCase();
+
+    // Validate email domain
+    if (!email.endsWith('@excellia.com')) {
+      setMessage("❌ Email must end with '@excellia.com'");
+      return;
+    }
+
+    // Extract username (before @)
+    const username = email.split('@')[0];
+
+    // Map expected keywords for roles
+    const roleMap = {
+      EMPLOYEE: 'employee',
+      HR: 'hr',
+      ADMIN: 'admin',
+      RECRUITER: 'recruiter',
+      FINANCE: 'finance',
+    };
+
+    const expectedPart = roleMap[role];
+
+    if (!expectedPart || !username.includes(expectedPart)) {
+      setMessage(`❌ Invalid email for the selected role.\n\nMake sure the email includes:\n- 'employee' for Employee\n- 'hr' for HR\n- 'admin' for Admin\n- 'recruiter' for Recruiter\n- 'finance' for Finance`);
+      return;
+    }
 
     try {
       const response = await fetch('http://localhost:8080/api/auth/register', {
@@ -48,11 +72,10 @@ const Registration = () => {
         data = { message: await response.text() };
       }
 
-       if (response.ok) {
+      if (response.ok) {
         setMessage("✅ Registration successful!");
-        
 
-
+        // Clear form
         setFormData({
           fullName: '',
           phone: '',
@@ -61,21 +84,18 @@ const Registration = () => {
           role: 'Employee',
         });
 
+        // Redirect to login
         setTimeout(() => {
-        navigate('/login');
-      }, 1000);
-
+          navigate('/login');
+        }, 1000);
       } else {
-            setMessage(`❌ ${data.message || 'Registration failed'}`);
-          }
-      }catch (error) {
-        console.error('Registration error:', error);
-        setMessage('❌ Error registering. Please try again.');
+        setMessage(`❌ ${data.message || 'Registration failed'}`);
       }
-
-};
-
-   
+    } catch (error) {
+      console.error('Registration error:', error);
+      setMessage('❌ Error registering. Please try again.');
+    }
+  };
 
   return (
     <div className="register-container">
@@ -138,6 +158,8 @@ const Registration = () => {
           <option value="HR">HR</option>
           <option value="Employee">Employee</option>
           <option value="Admin">Admin</option>
+          <option value="Recruiter">Recruiter</option>
+          <option value="Finance">Finance</option>
         </select>
 
         <button type="submit" className="register-button">
@@ -151,4 +173,3 @@ const Registration = () => {
 };
 
 export default Registration;
-

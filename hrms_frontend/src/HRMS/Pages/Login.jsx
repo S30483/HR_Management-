@@ -21,35 +21,47 @@ function Login() {
       });
 
       const data = await response.json();
-      console.log("Backend response: ",data);
+      console.log("Backend response: ", data);
 
       if (response.ok) {
-        setMessage(`✅ Login successful! Welcome, ${data.email}`);
-       
-        // Store common info in local storage
-        localStorage.setItem("email", data.email);
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("role", data.role);
-        
-        // Navigate to dashboard based on role
-        if (data.role?.toLowerCase() === "admin") {
-          navigate("/admin/dashboard");
+        setMessage(`✅ Login successful! Welcome, ${data.fullName || data.email}`);
 
-        } else if (data.role?.toLowerCase() === "hr") {
-           navigate("/hr/dashboard");
-          
-        } else if (data.role?.toLowerCase() === "employee") {
-          navigate("/employee/dashboard");
-        } else {
-          setMessage("❌ Unknown role. Access denied.");
-}
+        // Save token and user info in localStorage
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("loggedInUser", JSON.stringify({
+          name: data.fullName,
+          email: data.email,
+          role: data.role
+        }));
+
+        // Role-based navigation
+        const role = data.role?.toUpperCase();
+
+        switch (role) {
+          case "ADMIN":
+            navigate("/admin/dashboard");
+            break;
+          case "HR":
+            navigate("/hr/dashboard");
+            break;
+          case "EMPLOYEE":
+            navigate("/employee/dashboard");
+            break;
+          case "RECRUITER":
+            navigate("/recruiter/dashboard");
+            break;
+          case "FINANCE":
+            navigate("/finance/dashboard");
+            break;
+          default:
+            setMessage("❌ Unknown role. Access denied.");
+        }
       } else {
         setMessage(`❌ ${data.message || 'Login failed'}`);
       }
     } catch (error) {
-     console.error('login error:', error);
+      console.error('Login error:', error);
       setMessage("❌ Error logging in. Please try again.");
-     
     }
   };
 

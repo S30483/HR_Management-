@@ -105,3 +105,68 @@ body {
   color: #030303;
   margin-top: 10px;
 }
+/* Job Listings Section */
+.job-listings {
+  margin-top: 60px;
+  padding: 20px;
+  background-color: #f4f8ff;
+  border-radius: 12px;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.05);
+}
+
+.job-listings h2 {
+  font-size: 28px;
+  color: #03347d;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+/* Job Cards Container */
+.job-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+}
+
+/* Each Job Card */
+.job-card {
+  background-color: white;
+  border: 1px solid #d1e2ff;
+  border-radius: 10px;
+  width: 300px;
+  padding: 20px;
+  transition: 0.3s ease-in-out;
+  box-shadow: 0 4px 12px rgba(0, 0, 50, 0.06);
+}
+
+.job-card h3 {
+  margin-top: 0;
+  font-size: 22px;
+  color: #03347d;
+  margin-bottom: 10px;
+}
+
+.job-card p {
+  font-size: 16px;
+  color: #444;
+  margin-bottom: 15px;
+}
+
+/* Apply Now Button */
+.job-card button {
+  padding: 10px 16px;
+  background-color: #03347d;
+  color: white;
+  font-weight: 600;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.job-card button:hover {
+  background-color: #ffffff;
+  color: #03347d;
+  border: 1px solid #03347d;
+}
