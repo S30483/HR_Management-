@@ -3,13 +3,16 @@ import axios from 'axios';
 import './HrDashboard.css';
 import '../../App.css';
 import EmployeeManagement from './EmployeeManagement';
+import { useNavigate } from 'react-router-dom';
 
 const HrDashboard = () => {
   const [activeTab, setActiveTab] = useState('employee');
   const [leaveRequests, setLeaveRequests] = useState([]);
   const [attendanceData, setAttendanceData] = useState({});
   const [salaryData, setSalaryData] = useState([]);
+  const [pendingUpdates, setPendingUpdates] = useState([]);
   const [loggedInUser, setLoggedInUser] = useState({});
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem('loggedInUser')) || {
@@ -25,9 +28,8 @@ const HrDashboard = () => {
     setAttendanceData(savedAttendance);
 
     const token = localStorage.getItem("token");
-
     axios.get("http://localhost:8080/api/auth/employees", {
-      headers: { Authorization: 'Bearer ${token}' }
+      headers: { Authorization: `Bearer ${token}` }
     }).then(empRes => {
       axios.get("http://localhost:8080/api/salaries")
         .then(salRes => {
@@ -44,8 +46,20 @@ const HrDashboard = () => {
           });
 
           setSalaryData(merged);
+        })
+        .catch(err => {
+          console.error("Error fetching salary data", err);
         });
     }).catch(err => console.error("Error fetching employee/salary data", err));
+
+    axios.get("http://localhost:8080/api/personal/pending", {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+    .then(res => setPendingUpdates(res.data))
+    .catch(err => {
+      console.error("Error fetching pending updates", err);
+      setMessage("❌ Failed to fetch updates");
+    });
   }, []);
 
   const updateSalary = (index, field, value) => {
@@ -67,6 +81,33 @@ const HrDashboard = () => {
     setLeaveRequests(updated);
   };
 
+  const handleUpdateDecision = (id, isApproved) => {
+  const token = localStorage.getItem("token");
+  axios.post(
+    `http://localhost:8080/api/personal/decide/${id}?decision=${isApproved ? 'Approved' : 'Rejected'}`,
+    {}, // body
+    {
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      }
+    }
+  )
+  .then(res => {
+    // OPTIONAL: check if res.data exists
+    console.log("Update success", res.data);
+    setPendingUpdates(prev =>
+      prev.map(req =>
+        req.id === id ? { ...req, status: isApproved ? 'Approved' : 'Rejected' } : req
+      )
+    );
+    setMessage(`✅ Update ${isApproved ? 'approved' : 'rejected'} successfully.`);
+  })
+  .catch((err) => {
+    console.error("Failed to load update status", err);
+    setMessage("❌ Failed to update request status");
+  });
+};
   const renderContent = () => {
     switch (activeTab) {
       case 'employee':
@@ -146,10 +187,35 @@ const HrDashboard = () => {
             <button className="save-salary-btn" onClick={saveSalary}>Save Salary Records</button>
           </div>
         );
+      case 'personalUpdates':
+        return (
+          <div className="card">
+            <h2>Personal Details of Employees</h2>
+            {message && <p>{message}</p>}
+            {pendingUpdates.length === 0 ? (
+              <p>No pending updates.</p>
+            ) : (
+              <ul>
+                {pendingUpdates.map((update, index) => (
+                  <li key={index}>
+                    <strong>{update.email}</strong><br />
+                    Name: <b>{update.fullName}</b><br />
+                    Phone Number: <b>{update.phoneNumber}</b><br />
+                    Status: <em>{update.status}</em><br /><br />
+                    <button onClick={() => handleUpdateDecision(update.id, true)}>Approve</button>
+                    <button onClick={() => handleUpdateDecision(update.id, false)}>Reject</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        );
       default:
         return null;
     }
   };
+
+  const navigate = useNavigate();
 
   return (
     <div className="hr-dashboard">
@@ -163,14 +229,18 @@ const HrDashboard = () => {
           <li onClick={() => setActiveTab('leave')}>Leave Requests</li>
           <li onClick={() => setActiveTab('attendance')}>Attendance</li>
           <li onClick={() => setActiveTab('salary')}>Salary</li>
+          <li onClick={() => setActiveTab('personalUpdates')}>Personal Updates</li>
         </ul>
       </div>
       <div className="hr-content">
         <h1>HR Dashboard</h1>
         {renderContent()}
       </div>
+      <div className="back-arrow" onClick={() => navigate(-1)}>
+        Back
+      </div>
     </div>
   );
 };
 
-export default HrDashboard;
+export default HrDashboard;

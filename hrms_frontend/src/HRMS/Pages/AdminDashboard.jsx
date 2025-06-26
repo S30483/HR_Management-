@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './AdminDashboard.css';
 import '../../App.css';
 import * as XLSX from 'xlsx';
@@ -81,6 +82,7 @@ const AdminDashboard = () => {
     ? users
     : users.filter((u) => u.role?.toUpperCase() === filteredRole.toUpperCase());
 
+    const navigate = useNavigate();
 
   return (
     <div className="admin-dashboard">
@@ -139,7 +141,13 @@ const AdminDashboard = () => {
           ))}
         </tbody>
       </table>
+
+      <div className="back-arrow" onClick={() => navigate(-1)}>
+       Back
+      </div>
     </div>
+
+    
   );
 };
 

@@ -1,58 +1,71 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import './FinanceDashboard.css';
+import { useNavigate } from 'react-router-dom';
 
 const FinanceDashboard = () => {
-  const [salaryData, setSalaryData] = useState([]);
+  const [salaries, setSalaries] = useState([]);
+  const [filterRole, setFilterRole] = useState('ALL');
+  
 
   useEffect(() => {
     const token = localStorage.getItem("token");
 
-    axios.get("http://localhost:8080/api/auth/employees", {
+    axios.get("http://localhost:8080/api/finance/salaries", {
       headers: { Authorization: `Bearer ${token}` }
-    }).then(empRes => {
-      axios.get("http://localhost:8080/api/salaries")
-        .then(salRes => {
-          const salaryMap = new Map();
-          salRes.data.forEach(s => salaryMap.set(s.email, s));
-
-          const merged = empRes.data.map(emp => {
-            const salaryInfo = salaryMap.get(emp.email) || { salary: '', message: '' };
-            return {
-              name: emp.fullName,
-              email: emp.email,
-              ...salaryInfo
-            };
-          });
-
-          setSalaryData(merged);
-        });
-    }).catch(err => console.error("Error fetching data:", err));
+    }).then(res => setSalaries(res.data))
+      .catch(err => console.error("Failed to load salaries", err));
   }, []);
+
+  const filtered = filterRole === 'ALL'
+    ? salaries
+    : salaries.filter(s => s.role === filterRole);
+
+    const navigate = useNavigate();
 
   return (
     <div className="finance-dashboard">
+      <div className="back-arrow" onClick={() => navigate(-1)}>← Back</div>
       <h1>Finance Dashboard</h1>
+
+      <div className="filter-bar">
+        <label>Filter by Role:</label>
+        <select onChange={e => setFilterRole(e.target.value)}>
+          <option value="ALL">All</option>
+          <option value="EMPLOYEE">Employee</option>
+          <option value="HR">HR</option>
+        </select>
+      </div>
+
       <table className="salary-table">
         <thead>
           <tr>
             <th>Name</th>
             <th>Email</th>
+            <th>Role</th>
             <th>Salary</th>
+            <th>Status</th>
             <th>Message</th>
+            <th>Payment Date</th>
           </tr>
         </thead>
         <tbody>
-          {salaryData.map((emp, index) => (
-            <tr key={index}>
-              <td>{emp.name}</td>
-              <td>{emp.email}</td>
-              <td>{emp.salary}</td>
-              <td>{emp.message || '-'}</td>
+          {filtered.map((s, i) => (
+            <tr key={i}>
+              <td>{s.name}</td>
+              <td>{s.email}</td>
+              <td>{s.role}</td>
+              <td>₹{s.salary}</td>
+              <td>{s.status}</td>
+              <td>{s.message}</td>
+              <td>{s.paymentDate || '-'}</td>
             </tr>
           ))}
         </tbody>
       </table>
+      <div className="back-arrow" onClick={() => navigate(-1)}>
+     	 Back
+    </div>
     </div>
   );
 };

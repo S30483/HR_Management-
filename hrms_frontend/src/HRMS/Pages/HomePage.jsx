@@ -5,7 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 function HomePage() {
   const [vacancies, setVacancies] = useState([]);
   const navigate = useNavigate();
-
+  
   useEffect(() => {
     fetch('http://localhost:8080/api/vacancies')
       .then(res => res.json())
@@ -21,6 +21,9 @@ function HomePage() {
   const handleApply = (id) => {
     navigate(`/apply/${id}`);
   };
+
+  
+
 
   return (
     <div className="home-page">
@@ -60,6 +63,8 @@ function HomePage() {
           )}
         </div>
       </section>
+
+    
     </div>
   );
 }

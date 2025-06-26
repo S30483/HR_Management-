@@ -5,8 +5,7 @@ import './ApplyPage.css';
 
 const ApplyPage = () => {
   const { jobId } = useParams();
-  const navigate = useNavigate();
-
+  
   const [job, setJob] = useState(null);
   const [formData, setFormData] = useState({
     name: '',
@@ -67,6 +66,8 @@ const ApplyPage = () => {
     }
   };
 
+  const navigate = useNavigate();
+
   return (
     <div className="apply-container">
       <h2>Apply for {job?.role || 'the position'}</h2>
@@ -86,6 +87,10 @@ const ApplyPage = () => {
         <button type="submit">Submit Application</button>
         {message && <p className="message">{message}</p>}
       </form>
+
+      <div className="back-arrow" onClick={() => navigate(-1)}>
+        Back
+      </div>
     </div>
   );
 };

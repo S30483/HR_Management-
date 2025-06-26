@@ -11,10 +11,6 @@ import FinanceDashboard from './HRMS/Pages/FinanceDashboard';
 import RecruiterDashboard from './HRMS/Pages/RecruiterDashboard';
 import ApplyPage from './HRMS/Pages/ApplyPage';
 
-
-
-
-
 const App = () => {
   return (
     <Routes>

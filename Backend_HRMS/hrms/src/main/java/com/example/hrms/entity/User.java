@@ -23,6 +23,7 @@ public class User{
 	
 	private String fullName;
 	
+	
 	@Column(name = "phone_number")
 	private String phoneNumber;
 	

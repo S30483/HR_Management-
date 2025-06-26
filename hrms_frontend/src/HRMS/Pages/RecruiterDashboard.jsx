@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import './RecruiterDashboard.css';
+import { useNavigate } from 'react-router-dom';
 
 const RecruiterDashboard = () => {
   const [vacancy, setVacancy] = useState({ role: "", experience: "" });
@@ -64,6 +65,8 @@ const RecruiterDashboard = () => {
     fetchApplications();
   }, []);
 
+  const navigate = useNavigate();
+
   return (
     <div className="recruiter-dashboard">
       <h2>Recruiter Dashboard</h2>
@@ -106,6 +109,10 @@ const RecruiterDashboard = () => {
             </div>
           ))
         )}
+      </div>
+
+      <div className="back-arrow" onClick={() => navigate(-1)}>
+       	 Back
       </div>
     </div>
   );

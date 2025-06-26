@@ -6,7 +6,7 @@ function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
-  const navigate = useNavigate();
+ 
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -65,6 +65,8 @@ function Login() {
     }
   };
 
+    const navigate = useNavigate();
+
   return (
     <div className="login-container">
       <form className="login-form" onSubmit={handleSubmit}>
@@ -100,6 +102,10 @@ function Login() {
 
         {message && <p className="login-message">{message}</p>}
       </form>
+      <div className="back-arrow" onClick={() => navigate(-1)}>
+       	 Back
+      </div>
+
     </div>
   );
 }

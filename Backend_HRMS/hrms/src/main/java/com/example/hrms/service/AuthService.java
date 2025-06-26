@@ -29,6 +29,7 @@ public class AuthService implements IAuthService {
     public void registerUser(RegisterRequest registerRequest) {
         if(userRepository.existsByEmail(registerRequest.getEmail())) {
             throw new RuntimeException("User already exists with this email");
+          
         }
 
         User user = new User();

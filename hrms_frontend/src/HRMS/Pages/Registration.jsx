@@ -6,13 +6,13 @@ import axios from 'axios';
 const Registration = () => {
   const [formData, setFormData] = useState({
     fullName: '',
-    phone: '',
+    phoneNumber: '',
     email: '',
     password: '',
     role: 'Employee',
   });
 
-  const navigate = useNavigate();
+ 
   const [message, setMessage] = useState('');
 
   const handleChange = (e) => {
@@ -36,10 +36,10 @@ const Registration = () => {
       return;
     }
 
-    // Extract username (before @)
+    
     const username = email.split('@')[0];
 
-    // Map expected keywords for roles
+    
     const roleMap = {
       EMPLOYEE: 'employee',
       HR: 'hr',
@@ -75,16 +75,16 @@ const Registration = () => {
       if (response.ok) {
         setMessage("✅ Registration successful!");
 
-        // Clear form
+       
         setFormData({
           fullName: '',
-          phone: '',
+          phoneNumber: '',
           email: '',
           password: '',
           role: 'Employee',
         });
 
-        // Redirect to login
+       
         setTimeout(() => {
           navigate('/login');
         }, 1000);
@@ -96,6 +96,8 @@ const Registration = () => {
       setMessage('❌ Error registering. Please try again.');
     }
   };
+
+  const navigate = useNavigate();
 
   return (
     <div className="register-container">
@@ -113,11 +115,11 @@ const Registration = () => {
           required
         />
 
-        <label htmlFor="phone">Phone Number</label>
+        <label htmlFor="phoneNumber">Phone Number</label>
         <input
           type="tel"
-          id="phone"
-          name="phone"
+          id="phoneNumber"
+          name="phoneNumber"
           placeholder="Enter your phone number"
           value={formData.phone}
           onChange={handleChange}
@@ -168,6 +170,10 @@ const Registration = () => {
 
         {message && <p className="register-message">{message}</p>}
       </form>
+
+      <div className="back-arrow" onClick={() => navigate(-1)}>
+       	 Back
+      </div>
     </div>
   );
 };

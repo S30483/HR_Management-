@@ -29,5 +29,7 @@ public class JwtUtil {
                 .compact();
     }
 
-    // Additional methods for validation/parsing tokens can go here
+    public Key getKey() {
+        return this.key;
+    }
 }
